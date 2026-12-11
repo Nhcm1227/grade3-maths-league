@@ -63,7 +63,7 @@ body.novi .vi{display:none}
 .slide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .slide .pic{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px;overflow-x:auto}
 .pic svg{width:100%;height:auto;display:block;max-height:340px}
-.tip{background:var(--chip);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.tip{display:none;background:var(--chip);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
 .ex{border-left:4px solid var(--c);padding:6px 12px;margin:10px 0;font-weight:700}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
 .flash{display:grid;place-items:center;text-align:center;min-height:260px;cursor:pointer;gap:8px}
@@ -128,6 +128,7 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 @media(prefers-reduced-motion:no-preference){.pitchsvg .ball{transition:transform .7s cubic-bezier(.2,.7,.3,1)}.pitchsvg .kp{transition:transform .5s ease-out}.pitchsvg .pl{transition:transform .3s}}
 .heroP{background:#2e9a4b;border-radius:20px;overflow:hidden;border:3px solid #1f7a3a}
 .heroP .board{font-size:26px}
+body.tm .tip{display:block}
 @media(max-width:760px){.bar{position:static}.bar h2 .vi{display:none}.clock{font-size:20px}.hero,.slide,.grid2,.place{grid-template-columns:minmax(0,1fr)}.q{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}}
 </style>
@@ -138,7 +139,7 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 <a class="brand" href="#home">Grade 3 Maths · EOS 1</a>
 <div class="tools">
 
-<button id="tchBtn" type="button" hidden>Progress</button>
+<button id="tmBtn" type="button">Teacher mode: off</button><button id="tchBtn" type="button" hidden>Progress</button>
 </div>
 </header>
 <main id="app"><p>Loading…</p></main>
@@ -384,7 +385,7 @@ const SES=[null,
  {h:['Tally charts','Bảng vạch đếm'],en:'Draw one line for each result. The fifth line goes across, so we can count in 5s. This tally shows 13.',vi:'Mỗi kết quả vẽ một vạch. Vạch thứ năm gạch chéo để đếm theo nhóm 5. Bảng này là 13.',p:()=>tally(13),ex:'5 + 5 + 3 = 13',tip:'Spin a spinner 20 times and keep a tally together.'}],
  can:['I can read scales on jugs and weighing machines.','I can say how likely something is.','I can use a tally chart.']},
 {t:['Review and mock test','Ôn tập tổng hợp và thi thử'],w:[],L:[{h:['Before the exam','Trước kỳ thi'],en:'Today we mix all nine topics. Read each question twice. Underline the key words. Estimate first, then check your answer.',vi:'Hôm nay ta trộn cả chín chủ đề. Đọc mỗi câu hai lần, gạch chân từ khóa. Ước lượng trước rồi kiểm tra lại.',p:()=>blocks(1,2,3,4),ex:'Key words: sum, difference, remainder, nearest, how long, how likely',tip:'Check the Progress page and practise the 2 weakest topics first.'}],can:['I can solve questions from all nine topics.','I check my answers.','I explain how I worked it out.']}];
-const AG=[['warm','Warm-up',10],['words','Words',10],['lesson','Lesson',20],['prac','Practice',35],['test','Test',10],['sum','Review',5]];
+const AG=[['lesson','Lesson',25],['words','Words',10],['warm','Quick check',10],['prac','Practice',30],['test','Test',10],['sum','Review',5]];
 const OPEN=Date.UTC(2026,11,10,17,0,0),DUE=Date.UTC(2026,11,13,16,59,59);
 
 /* ---------- state ---------- */
@@ -399,6 +400,8 @@ function report(o){const row=Object.assign({time:new Date().toISOString(),name:P
 let flushing=false;async function flush(){if(!REPORT_URL||flushing)return;let q=[];try{q=JSON.parse(localStorage.getItem('g3m-q')||'[]')}catch(e){}if(!q.length)return;flushing=true;try{await fetch(REPORT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows:q})});let now=[];try{now=JSON.parse(localStorage.getItem('g3m-q')||'[]')}catch(e){}localStorage.setItem('g3m-q',JSON.stringify(now.slice(q.length)))}catch(e){}flushing=false}
 const ss=n=>P.s[n]||(P.s[n]={prac:{},test:null,warm:null,can:[],notes:'',seen:0});
 document.body.classList.add('novi');
+let TM=false;try{TM=localStorage.getItem('g3m-tm')==='1'}catch(e){}
+const tmBtn=document.getElementById('tmBtn');const setTM=()=>{document.body.classList.toggle('tm',TM);tmBtn.textContent='Teacher mode: '+(TM?'on':'off')};tmBtn.onclick=()=>{TM=!TM;try{localStorage.setItem('g3m-tm',TM?'1':'0')}catch(e){}setTM()};setTM();
 const stars=p=>p==null?'':'★'.repeat(p>=.9?3:p>=.7?2:p>=.4?1:0)+'☆'.repeat(3-(p>=.9?3:p>=.7?2:p>=.4?1:0));
 const fmtD=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
@@ -452,12 +455,12 @@ function home(){const ph=P.placement,now=Date.now();
  app.innerHTML=`<section class=hero><div><h1>Grade 3 Maths League</h1><p>Every right answer is a goal! Ten matches, one for each 90-minute lesson, following the EOS 1 Cambridge revision topics. Each match has a warm-up, maths words, a lesson, practice and a short test.</p><div class=namebox><label for=nm><b>Your name:</b></label><input id=nm value="${esc(P.name)}" placeholder="For example: An" maxlength=40><span class=note id=sync>${esc(syncNote)}</span></div></div><div class=heroP><div class=board><span>Your goals</span><b>${P.goals||0}</b></div>${pitchSvg().replace('class=bn x="300" y="70"','class=bn x="300" y="64"').replace('></text></svg>','>Every right answer is a goal!</text></svg>').replace('font-size="44"','font-size="26"')}</div></section>
  <section class="panel place"><div><h2 style="margin:0">Starting test</h2><p style="margin:4px 0 0">27 questions, 3 from each topic, about 45 minutes. Opens 00:00 on 11 December 2026. Hand it in by 23:59 on 13 December 2026. You can hand it in once.</p></div><div style="display:grid;gap:8px;justify-items:end">${st}<a href="#dau-vao"><button type=button class=pri>${ph?'See my result':'Start the test'}</button></a></div></section>
  <h2>Fixtures: 10 lessons</h2><div class=sess>${SES.slice(1).map((s,k)=>{const n=k+1,d=P.s[n],t=d&&d.test;return `<a class=tab href="#buoi-${n}" style="--c:${COLS[k]}"><span class=n>${n}</span><span><small>Match ${n}</small><b>${s.t[0]}</b><span class=stars>${t?stars(t.score/t.total)+' '+t.score+'/'+t.total:'<small>Not played yet</small>'}</span></span></a>`}).join('')}</div>
- <p class=note style="margin-top:18px">Each lesson: Warm-up 10′ · Words 10′ · Lesson 20′ · Practice 35′ · Test 10′ · Review 5′.</p>`;
+ <p class=note style="margin-top:18px">Each lesson: Lesson 25′ · Words 10′ · Quick check 10′ · Practice 30′ · Test 10′ · Review 5′.</p>`;
  setTimeout(()=>{const h=app.querySelector('.heroP');if(!h)return;h.querySelector('.ball').style.transform='translate(578px,64px)';h.querySelector('.kp').style.transform='translate(566px,150px) rotate(70deg)';h.querySelector('.pl').style.transform='translate(262px,128px)'},700);
  const nm=document.getElementById('nm');nm.onchange=()=>{P.name=nm.value.trim().slice(0,40);save()}}
 
 let timer={n:0,t0:0,acc:0,run:false},tick=null;
-function session(n,stepId){const s=SES[n],c=COLS[n-1],d=ss(n);if(!stepId)stepId='warm';
+function session(n,stepId){const s=SES[n],c=COLS[n-1],d=ss(n);if(!stepId)stepId='lesson';
  if(timer.n!==n)timer={n,t0:0,acc:0,run:false};
  app.innerHTML=`<div style="--c:${c}"><div class=bar><div class=barrow><a href="#home"><button type=button aria-label="Home">←</button></a><h2 style="margin:0;flex:1;font-size:clamp(20px,3vw,28px)">Lesson ${n}: ${s.t[0]}</h2><span class=clock id=clk>00:00</span><button type=button id=tgo>▶ Start</button><button type=button id=trs aria-label="Reset clock">↺</button></div><div class=agenda id=ag>${AG.map(a=>`<i style="flex:${a[2]}" data-s="${a[0]}"></i>`).join('')}<span class=mk id=mk style="left:0"></span></div><div class=steps>${AG.map(a=>`<button type=button data-s="${a[0]}" class="${a[0]===stepId?'cur':''}">${a[1]} <small>${a[2]}′</small></button>`).join('')}</div></div><div id=body style="padding-top:16px"></div></div>`;
  const body=document.getElementById('body');
@@ -470,12 +473,12 @@ function session(n,stepId){const s=SES[n],c=COLS[n-1],d=ss(n);if(!stepId)stepId=
  document.getElementById('trs').onclick=()=>{timer={n,t0:0,acc:0,run:false};paint()};
  clearInterval(tick);tick=setInterval(()=>{if(document.getElementById('clk'))paint();else clearInterval(tick)},1000);paint();
  const topic=n,ws=n===10?SES.slice(1,10).flatMap(x=>x.w).filter((_,k)=>k%3===0):s.w;
- if(stepId==='warm'){const qs=[...gen(n===1?5:n-1,1,3),...gen(5,1,2),...gen(topic,1,3)];body.innerHTML=`<p>8 quick questions to warm up: last lesson and today's topic.</p><div id=qz></div>`;
-  quiz(document.getElementById('qz'),qs,'warm',(r,again)=>{if(again)return session(n,'warm');d.warm={score:r.score,total:r.total,at:Date.now()};save();report({activity:'Warm-up',session:n,topic:s.t[0],score:r.score,total:r.total})})}
+ if(stepId==='warm'){const qs=[...gen(topic,1,5),...gen(n===1?5:n-1,1,3)];body.innerHTML=`<p>8 quick questions: 5 on today's lesson and 3 on the last one.</p><div id=qz></div>`;
+  quiz(document.getElementById('qz'),qs,'warm',(r,again)=>{if(again)return session(n,'warm');d.warm={score:r.score,total:r.total,at:Date.now()};save();report({activity:'Quick check',session:n,topic:s.t[0],score:r.score,total:r.total})})}
  if(stepId==='words'){let k=0,flip=false;const draw=()=>{const [w,vi,def]=ws[k].split(':');body.innerHTML=`<p>Say the word out loud. Then tap the card to check the meaning.</p><div class="panel flash" id=fc role=button tabindex=0><div class=w>${w}</div>${flip?`<div style="font-size:20px">${def}</div>`:'<div class=note>Tap the card to see the meaning</div>'}</div><div class=nav><button type=button id=pv>← Back</button><span class=num style="font-size:22px">${k+1} / ${ws.length}</span><button type=button id=nxw class=pri>Next →</button></div><details style="margin-top:14px"><summary><b>See all the words</b></summary><div class=scroll><table class=tv>${ws.map(x=>{const [a,b,c]=x.split(':');return `<tr><td><b>${a}</b></td><td>${c}</td></tr>`}).join('')}</table></div></details>`;
   const fc=document.getElementById('fc');fc.onclick=fc.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;flip=!flip;draw()};document.getElementById('pv').onclick=()=>{k=(k-1+ws.length)%ws.length;flip=false;draw()};document.getElementById('nxw').onclick=()=>{k=(k+1)%ws.length;flip=false;draw()}};draw();d.seen=Math.max(d.seen||0,1);save()}
- if(stepId==='lesson'){let k=0;const draw=()=>{const l=s.L[k];body.innerHTML=`<div class="panel pop"><div class=slide><div><p class=note>Part ${k+1} of ${s.L.length}</p><h2>${l.h[0]}</h2><p class=vi style="font-weight:800;margin-top:-6px">${l.h[1]}</p><p style="font-size:19px">${l.en}</p><p class=vi>${l.vi}</p><div class=ex>${l.ex}</div><div class=tip><b>Teacher tip:</b> ${l.tip}</div></div><div class=pic>${l.p()}</div></div></div><div class=nav><button type=button id=pv ${k?'':'disabled'}>← Back</button><button type=button id=nxl class=pri>${k<s.L.length-1?'Next part →':'Go to practice →'}</button></div>`;
-  document.getElementById('pv').onclick=()=>{k--;draw()};document.getElementById('nxl').onclick=()=>{if(k<s.L.length-1){k++;draw()}else session(n,'prac')}};draw()}
+ if(stepId==='lesson'){let k=0;const draw=()=>{const l=s.L[k];body.innerHTML=`<div class="panel pop"><div class=slide><div><p class=note>Part ${k+1} of ${s.L.length}</p><h2>${l.h[0]}</h2><p class=vi style="font-weight:800;margin-top:-6px">${l.h[1]}</p><p style="font-size:19px">${l.en}</p><p class=vi>${l.vi}</p><div class=ex>${l.ex}</div><div class=tip><b>Teacher tip:</b> ${l.tip}</div></div><div class=pic>${l.p()}</div></div></div><div class=nav><button type=button id=pv ${k?'':'disabled'}>← Back</button><button type=button id=nxl class=pri>${k<s.L.length-1?'Next part →':'Learn the words →'}</button></div>`;
+  document.getElementById('pv').onclick=()=>{k--;draw()};document.getElementById('nxl').onclick=()=>{if(k<s.L.length-1){k++;draw()}else session(n,'words')}};draw()}
  if(stepId==='prac'){let lv=1;const run=()=>{const pr=d.prac[lv];body.innerHTML=`<div class=lv>${[1,2,3].map(L=>`<button type=button data-l="${L}" class="${L===lv?'cur':''}">Level ${L}: ${['Rookie','Pro','Superstar'][L-1]} ${d.prac[L]?`<span class=stars>${stars(d.prac[L][0]/d.prac[L][1])}</span>`:''}</button>`).join('')}</div><div id=qz></div>`;
   body.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;run()});
   quiz(document.getElementById('qz'),gen(topic,lv,8),'prac',(r,again)=>{if(again)return run();const o=d.prac[lv];if(!o||r.score>=o[0])d.prac[lv]=[r.score,r.total];d.pracN=(d.pracN||0)+r.total;d.pracOk=(d.pracOk||0)+r.score;d.at=Date.now();save();report({activity:'Practice',session:n,topic:s.t[0],level:['Rookie','Pro','Superstar'][lv-1],score:r.score,total:r.total})})};run()}
@@ -505,7 +508,7 @@ async function teacher(){app.innerHTML=`<p><a href="#home">← Home</a></p><h1>P
  tv.innerHTML=docs.sort((a,b)=>(b.updated||0)-(a.updated||0)).map(x=>{const nm=(names[x.id]&&names[x.id].name)||x.name||'Student';const ph=x.placement;
   return `<section class=panel style="margin-bottom:16px"><h2>${esc(nm)}</h2><p class=note>${x.name?'Name typed: '+esc(x.name)+' · ':''}Last update: ${x.updated?fmtD(x.updated):'–'}</p>
   <h3>Starting test</h3>${ph?`<p><b>${+ph.score}/${+ph.total}</b> · handed in ${fmtD(+ph.at)} ${ph.late?'<span class="pill r">late</span>':''}</p>${topicTable(ph.res)}`:'<p>Not done yet.</p>'}
-  <h3 style="margin-top:14px">Lessons</h3><div class=scroll><table class=tv><tr><th>Lesson</th><th>Warm-up</th><th>Practice (best, level 1·2·3)</th><th>Best test</th><th>Last test</th><th>Notes</th></tr>${SES.slice(1).map((s,k)=>{const d=(x.s||{})[k+1]||{};const pr=d.prac||{};return `<tr><td>${k+1}. ${s.t[0]}</td><td class=r>${d.warm?(+d.warm.score)+'/'+(+d.warm.total):'–'}</td><td class=r>${[1,2,3].map(L=>pr[L]?(+pr[L][0])+'/'+(+pr[L][1]):'–').join(' · ')}</td><td class=r>${d.test?(+d.test.score)+'/'+(+d.test.total)+' '+stars(d.test.score/d.test.total):'–'}</td><td class=r>${d.last?fmtD(+d.last.at):'–'}</td><td>${esc(d.notes||'')}</td></tr>`}).join('')}</table></div></section>`}).join('')+'<p class=note>Scores come from the student’s own work on the page.</p>'}
+  <h3 style="margin-top:14px">Lessons</h3><div class=scroll><table class=tv><tr><th>Lesson</th><th>Quick check</th><th>Practice (best, level 1·2·3)</th><th>Best test</th><th>Last test</th><th>Notes</th></tr>${SES.slice(1).map((s,k)=>{const d=(x.s||{})[k+1]||{};const pr=d.prac||{};return `<tr><td>${k+1}. ${s.t[0]}</td><td class=r>${d.warm?(+d.warm.score)+'/'+(+d.warm.total):'–'}</td><td class=r>${[1,2,3].map(L=>pr[L]?(+pr[L][0])+'/'+(+pr[L][1]):'–').join(' · ')}</td><td class=r>${d.test?(+d.test.score)+'/'+(+d.test.total)+' '+stars(d.test.score/d.test.total):'–'}</td><td class=r>${d.last?fmtD(+d.last.at):'–'}</td><td>${esc(d.notes||'')}</td></tr>`}).join('')}</table></div></section>`}).join('')+'<p class=note>Scores come from the student’s own work on the page.</p>'}
 
 function route(){const h=location.hash.slice(1);const m=h.match(/^buoi-(\d+)$/);if(m&&SES[+m[1]])return session(+m[1]);if(h==='dau-vao')return placementView();if(h==='tien-do')return teacher();home()}
 window.addEventListener('hashchange',route);route();flush();window.addEventListener('online',flush);
