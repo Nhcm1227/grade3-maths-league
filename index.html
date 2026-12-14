@@ -131,6 +131,22 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 body.tm .tip{display:block}
 @media(max-width:760px){.bar{position:static}.bar h2 .vi{display:none}.clock{font-size:20px}.hero,.slide,.grid2,.place{grid-template-columns:minmax(0,1fr)}.q{font-size:19px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}}
+/* mock 2 + squad cards */
+.mock{border-color:#8a4fd6}
+.mockbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-weight:800}
+.streak{color:var(--red)}
+.mini{display:flex;gap:4px;flex-wrap:wrap}
+.mini i{width:22px;height:30px;border-radius:5px;border:2px solid var(--line);background:var(--chip);display:block}
+.mini i.on{border-color:transparent}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.pcard{text-align:center}
+.pcard svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.pcard small{display:block;color:var(--soft);font-size:13px;font-weight:700;margin-top:4px}
+.unlock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,20,40,.72);cursor:pointer;padding:20px}
+.unlock .in{display:grid;gap:10px;justify-items:center;text-align:center;color:#fff}
+.unlock h2{color:#ffc531;font-size:clamp(28px,6vw,44px);margin:0;text-shadow:0 3px 0 #18264d}
+.unlock svg{width:min(240px,60vw);height:auto}
+@media(prefers-reduced-motion:no-preference){.unlock .cardin{animation:cardin .9s cubic-bezier(.2,.8,.3,1.2)}@keyframes cardin{0%{transform:rotateY(90deg) scale(.4);opacity:0}60%{transform:rotateY(-12deg) scale(1.08);opacity:1}100%{transform:none}}.unlock h2{animation:pop .5s ease-out}}
 </style>
 </head>
 <body>
@@ -323,6 +339,7 @@ function gen(topic,level,n){const g=S[topic].filter(x=>level==null||x[0]===level
 const num=s=>{s=String(s??'').replace(/[,\s]/g,'').replace(/[−–]/g,'-');return s===''||isNaN(+s)?NaN:+s};
 function check(q,v){if(q.kind==='choice')return v===q.ans;if(q.kind==='time'){const m=String(v[0]||'').trim().toLowerCase().replace(/\s*(a\.?m\.?|p\.?m\.?)$/,'').match(/^(\d{1,2})\s*[:.h]\s*(\d{2})$/);if(!m)return false;return q.ans.some(([h,mm])=>+m[1]===h&&+m[2]===mm)}return[].concat(q.ans).every((x,j)=>num(v[j])===x)}
 function ansText(q){const o=x=>typeof x==='string'?x:x.en;if(q.kind==='choice')return o(q.opts[q.ans]);if(q.kind==='time')return T(...q.ans[0]);if(q.kind==='multi')return q.labels.map((l,i)=>l[0]+': '+fmt(q.ans[i])).join(', ');return fmt(q.ans)}
+function mock2(seed){const old=rnd;rnd=seeded(seed||20261214);const qs=[];for(let t=1;t<=9;t++)for(const L of[1,2,3])qs.push(...gen(t,L,1));rnd=old;return qs}
 function placement(){const old=rnd;rnd=seeded(20261211);const qs=[];for(let t=1;t<=9;t++)for(const L of[1,2,3])qs.push(...gen(t,L,1));rnd=old;return qs}
 /*GEN-END*/
 if(typeof document!=='undefined'){
@@ -418,7 +435,7 @@ function pitchSvg(){let st='';for(let k=0;k<8;k++)st+=`<rect x="${k*75}" y="0" w
  <text class=bn x="300" y="70" text-anchor="middle" font-size="44" font-weight="800" font-family="Baloo 2" fill="#fff" stroke="#18264d" stroke-width="6" paint-order="stroke"></text></svg>`}
 function trophy(p){const c=p>=.9?['#ffc531','#c98a00']:p>=.7?['#d9dee8','#8f99ab']:p>=.4?['#e39a5b','#9a5a24']:null;if(!c)return `<svg viewBox="0 0 120 120" role=img aria-label=ball><circle cx=60 cy=60 r=46 fill=#fff stroke=#18264d stroke-width=4 /><path d="M60 40 L78 53 L71 75 H49 L42 53Z" fill=#18264d /></svg>`;return `<svg viewBox="0 0 120 130" role=img aria-label=trophy><path d="M30 12 H90 V44 Q90 78 60 82 Q30 78 30 44Z" fill="${c[0]}" stroke="${c[1]}" stroke-width=4 /><path d="M30 22 H14 Q12 50 34 56 M90 22 H106 Q108 50 86 56" fill=none stroke="${c[1]}" stroke-width=5 /><rect x=52 y=82 width=16 height=18 fill="${c[1]}"/><rect x=34 y=100 width=52 height=16 rx=4 fill="${c[1]}"/><path d="M48 22 Q44 44 56 62" stroke=#fff stroke-width=5 fill=none opacity=.6 /></svg>`}
 let actx=null;function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,k)=>o.frequency.setValueAtTime(f,t+k*.12));g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.45:.35));o.start(t);o.stop(t+.5)}catch(e){}}
-function quiz(el,qs,mode,done){let i=0,score=0,tries=0,res=[],miss=0;
+function quiz(el,qs,mode,done,hk){let i=0,score=0,tries=0,res=[],miss=0;hk=hk||{};
  el.innerHTML=`<div class=match><div class=board><span>You</span><b class=sc1>0</b><i>–</i><b class=sc2>0</b><span>Keeper</span></div>${pitchSvg()}</div><div class=qa></div>`;
  const qa=el.querySelector('.qa'),sv=el.querySelector('.pitchsvg'),ball=sv.querySelector('.ball'),kp=sv.querySelector('.kp'),pl=sv.querySelector('.pl'),bn=sv.querySelector('.bn');
  if(mode==='test'||mode==='place')el.querySelector('.match').hidden=true;
@@ -434,9 +451,10 @@ function quiz(el,qs,mode,done){let i=0,score=0,tries=0,res=[],miss=0;
   const fb=qa.querySelector('.fb'),go=qa.querySelector('.go'),nx=qa.querySelector('.nx'),first=qa.querySelector('input');if(first)first.focus();
   const val=()=>q.kind==='choice'?null:[...qa.querySelectorAll('.ans input')].map(x=>x.value);
   const end=(ok)=>{res[i]=ok;if(mode==='test'||mode==='place'){if(ok)score++}else{kick(ok);beep(ok)}if(go)go.hidden=true;nx.hidden=false;nx.focus();qa.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
+   if(mode==='mock'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=ok?'GOAL! ⚽':'Saved by the keeper! Keep going.';if(hk.onAnswer)hk.onAnswer(ok,score,fb);if(i===qs.length-1)nx.textContent='Full time →';return}
    if(mode!=='test'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=(ok?'GOAL! That is correct!':`The answer is ${esc(ansText(q))}`)+(q.why?`<div class=why>${q.why[0]}<span class=vi style="display:block">${q.why[1]}</span></div>`:'')+(q.whyHtml?`<div class=why>${q.whyHtml}</div>`:'');if(q.kind==='choice')qa.querySelectorAll('.opts button')[q.ans].classList.add('right')}};
   const submit=(v)=>{if(q.kind!=='choice'&&v.some(x=>!String(x).trim())){fb.className='fb n';fb.textContent='Type your answer first.';return}
-   const ok=check(q,v);q.given=q.kind==='choice'?optHtml(q.opts[v]).replace(/<[^>]+>/g,' '):v.join(' / ');
+   const ok=check(q,v);q.given=q.kind==='choice'?(o=>typeof o==='string'?o:o.en)(q.opts[v]):v.join(' / ');
    if(mode==='test')return end(ok),next();
    if(ok)return end(true);tries++;
    if(mode==='prac'&&tries<2){fb.className='fb n';fb.innerHTML=`Missed! Try again.${q.hint?`<div class=why>${q.hint[0]}<span class=vi style="display:block">${q.hint[1]}</span></div>`:''}`;if(q.kind==='choice')qa.querySelectorAll('.opts button')[v].classList.add('wrong');return}
@@ -446,15 +464,76 @@ function quiz(el,qs,mode,done){let i=0,score=0,tries=0,res=[],miss=0;
   qa.querySelectorAll('.ans input').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!nx.hidden)nx.click();else submit(val())}});
   nx.onclick=next;const h=qa.querySelector('.hint');if(h)h.onclick=()=>{fb.className='fb';fb.innerHTML=`<div class=why>${q.hint[0]}<span class=vi style="display:block">${q.hint[1]}</span></div>`}};
  const next=()=>{i++;draw()};
- const finish=()=>{const p=score/qs.length,fun=mode!=='test'&&mode!=='place';el.innerHTML=`<div class="panel pop" style="text-align:center">${fun?`<p class=note>Full time</p><div class=res>You ${score} – ${qs.length-score} Keeper</div>`:`<div class=res>${score} / ${qs.length}</div>`}<div style="max-width:200px;margin:6px auto">${trophy(p)}</div><p style="font-weight:800;font-size:20px">${p>=.9?'Gold cup! Excellent!':p>=.7?'Silver medal! Well done!':p>=.4?'Bronze medal! Keep training to go up!':'Keep training, young star!'}</p><div class=nav style="justify-content:center"><button type=button class=again>Play a new match</button></div></div>${mode==='test'||mode==='place'?`<div class=review>${qs.map((q,k)=>`<div class="${res[k]?'y':'n'}"><b>${k+1}.</b> ${q.en.replace(/<span class=bx>\?<\/span>/g,'?')} <br>Your answer: <b>${esc(q.given||'—')}</b> ${res[k]?'✓':`· Correct answer: <b>${esc(ansText(q))}</b>`}</div>`).join('')}</div>`:''}`;
-  const a=el.querySelector('.again');if(mode==='place')a.remove();else a.onclick=()=>done(null,true);done({score,total:qs.length,res:qs.map((q,k)=>[q.topic,q.level,res[k]?1:0])})};
+ const finish=()=>{const p=score/qs.length,fun=mode!=='test'&&mode!=='place',rv=mode==='test'||mode==='place'||mode==='mock';el.innerHTML=`<div class="panel pop" style="text-align:center">${fun?`<p class=note>Full time</p><div class=res>You ${score} – ${qs.length-score} Keeper</div>`:`<div class=res>${score} / ${qs.length}</div>`}<div style="max-width:200px;margin:6px auto">${trophy(p)}</div><p style="font-weight:800;font-size:20px">${p>=.9?'Gold cup! Excellent!':p>=.7?'Silver medal! Well done!':p>=.4?'Bronze medal! Keep training to go up!':'Keep training, young star!'}</p><div class=nav style="justify-content:center"><button type=button class=again>Play a new match</button></div></div>${hk.extra?hk.extra(score,qs.length):''}${rv?`<div class=review>${qs.map((q,k)=>`<div class="${res[k]?'y':'n'}"><b>${k+1}.</b> ${q.en.replace(/<span class=bx>\?<\/span>/g,'?')} <br>Your answer: <b>${esc(q.given||'—')}</b> ${res[k]?'✓':`· Correct answer: <b>${esc(ansText(q))}</b>`}</div>`).join('')}</div>`:''}`;
+  const a=el.querySelector('.again');if(mode==='place'||hk.noAgain)a.remove();else a.onclick=()=>done(null,true);done({score,total:qs.length,res:qs.map((q,k)=>[q.topic,q.level,res[k]?1:0])})};
  draw()}
+
+/* ---------- squad cards ---------- */
+const RAR={b:{n:'Bronze',bg:['#e7b07a','#b0743f'],tx:'#3b2210'},s:{n:'Silver',bg:['#eef1f6','#a9b3c3'],tx:'#1d2738'},g:{n:'Gold',bg:['#ffe27a','#d49a00'],tx:'#3a2a00'},i:{n:'Icon',bg:['#2a2f6e','#0f1233'],tx:'#ffd34d'}};
+const PLAYERS=[
+ {n:'Ben Wall',pos:'GK',r:61,k:'b',need:2,kit:'#22a35a',sk:'#f2c9a0',hr:'#3a2a1a',num:1},
+ {n:'Ollie Stone',pos:'CB',r:63,k:'b',need:4,kit:'#2f6fde',sk:'#c98e62',hr:'#111',num:4},
+ {n:'Kai Dash',pos:'LB',r:64,k:'b',need:6,kit:'#e1463a',sk:'#f2c9a0',hr:'#d9a54a',num:3},
+ {n:'Finn Brook',pos:'RB',r:66,k:'b',need:8,kit:'#f08a24',sk:'#8d5a3b',hr:'#111',num:2},
+ {n:'Noah Pass',pos:'CM',r:72,k:'s',need:10,kit:'#0f8fa8',sk:'#f2c9a0',hr:'#6b3b1a',num:8},
+ {n:'Zara Swift',pos:'CM',r:74,k:'s',need:13,kit:'#d6337a',sk:'#c98e62',hr:'#1a1a1a',num:6,long:1},
+ {n:'Leo Spark',pos:'RW',r:77,k:'s',need:16,kit:'#8a4fd6',sk:'#f2c9a0',hr:'#e8c15a',num:7},
+ {n:'Mia Arrow',pos:'LW',r:82,k:'g',need:19,kit:'#1f9d6b',sk:'#f2c9a0',hr:'#a0522d',num:11,long:1},
+ {n:'Ravi Magic',pos:'CAM',r:85,k:'g',need:22,kit:'#3d5bd9',sk:'#8d5a3b',hr:'#111',num:10},
+ {n:'Jax Rocket',pos:'ST',r:88,k:'g',need:25,kit:'#e1463a',sk:'#f2c9a0',hr:'#3a2a1a',num:9},
+ {n:'The Professor',pos:'ST',r:96,k:'i',need:27,kit:'#18264d',sk:'#c98e62',hr:'#ddd',num:27}];
+function pcard(p,locked){const R0=RAR[p.k],id='g'+p.num+p.k;const st=['PAC','SHO','PAS','DRI','DEF','PHY'].map((l,j)=>[l,Math.max(30,Math.min(99,p.r+((p.num*7+j*13)%17)-8+(p.pos==='GK'&&j===4?10:0)))]);
+ const tx=locked?'#7b8497':R0.tx,fill=locked?'url(#lk)':`url(#${id})`;
+ const face=locked?`<circle cx="130" cy="78" r="26" fill="#8a93a6"/><path d="M90 150 Q90 110 130 108 Q170 110 170 150Z" fill="#8a93a6"/><text x="130" y="92" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">?</text>`
+  :`<path d="M88 152 Q88 112 130 108 Q172 112 172 152Z" fill="${p.kit}"/><text x="130" y="142" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Baloo 2">${p.num}</text><circle cx="130" cy="78" r="25" fill="${p.sk}"/>${p.long?`<path d="M104 80 Q102 46 130 46 Q158 46 156 80 Q160 104 150 108 L150 70 Q130 60 110 70 L110 108 Q100 104 104 80Z" fill="${p.hr}"/>`:p.k==='i'?`<path d="M106 66 Q108 50 118 56 M154 66 Q152 50 142 56" stroke="${p.hr}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="112" y="74" width="16" height="10" rx="4" fill="none" stroke="#18264d" stroke-width="2.5"/><rect x="132" y="74" width="16" height="10" rx="4" fill="none" stroke="#18264d" stroke-width="2.5"/><line x1="128" y1="78" x2="132" y2="78" stroke="#18264d" stroke-width="2.5"/>`:`<path d="M105 74 Q104 50 130 50 Q156 50 155 74 Q146 62 130 64 Q114 62 105 74Z" fill="${p.hr}"/>`}<circle cx="121" cy="${p.k==='i'?79:80}" r="2.6" fill="#18264d"/><circle cx="139" cy="${p.k==='i'?79:80}" r="2.6" fill="#18264d"/><path d="M121 90 Q130 97 139 90" stroke="#18264d" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 200 290" role="img" aria-label="${locked?'Locked player':esc(p.n)+' player card'}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R0.bg[0]}"/><stop offset="1" stop-color="${R0.bg[1]}"/></linearGradient><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#b8bfcc"/></linearGradient></defs>
+ <path d="M20 26 Q20 8 40 8 H70 Q100 0 130 8 H160 Q180 8 180 26 V240 Q180 256 164 262 L100 286 L36 262 Q20 256 20 240Z" fill="${fill}" stroke="${locked?'#9aa3b4':R0.bg[1]}" stroke-width="3"/>
+ <path d="M28 30 Q28 16 42 16 H158 Q172 16 172 30 V160 H28Z" fill="#fff" opacity="${locked?.25:.18}"/>
+ <text x="50" y="62" text-anchor="middle" font-size="38" font-weight="800" font-family="Baloo 2" fill="${tx}">${locked?'??':p.r}</text><text x="50" y="84" text-anchor="middle" font-size="17" font-weight="800" fill="${tx}">${locked?'':p.pos}</text>
+ <circle cx="50" cy="110" r="11" fill="#fff" stroke="${tx}" stroke-width="2"/><path d="M50 104 L55 108 L53 114 H47 L45 108Z" fill="${tx}"/>
+ ${face}
+ <line x1="36" y1="162" x2="164" y2="162" stroke="${tx}" stroke-opacity=".5" stroke-width="2"/>
+ <text x="100" y="186" text-anchor="middle" font-size="${p.n.length>11?17:20}" font-weight="800" font-family="Baloo 2" fill="${tx}">${locked?'LOCKED':esc(p.n).toUpperCase()}</text>
+ ${st.map(([l,v],j)=>`<text x="${j<3?44:112}" y="${212+(j%3)*20}" font-size="15" font-weight="800" fill="${tx}">${locked?'??':v} <tspan font-weight="600">${l}</tspan></text>`).join('')}
+ <text x="100" y="276" text-anchor="middle" font-size="11" font-weight="800" fill="${tx}" opacity=".8">${locked?'Need '+p.need+' goals':R0.n.toUpperCase()}</text></svg>`}
+function showUnlock(p){return new Promise(res=>{const o=document.createElement('div');o.className='unlock';o.setAttribute('role','dialog');o.setAttribute('aria-label','New player unlocked');o.innerHTML=`<div class=in><h2>${p.k==='i'?'ICON UNLOCKED!':'NEW PLAYER!'}</h2><div class=cardin>${pcard(p)}</div><p style="font-weight:800;font-size:18px;margin:0">${esc(p.n)} joins your squad!</p><button type=button class=pri>Keep playing</button></div>`;document.body.appendChild(o);
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[523,659,784,1047].forEach((f,k)=>{const os=actx.createOscillator(),g=actx.createGain();os.connect(g);g.connect(actx.destination);os.frequency.value=f;g.gain.setValueAtTime(.1,t+k*.11);g.gain.exponentialRampToValueAtTime(.001,t+k*.11+.3);os.start(t+k*.11);os.stop(t+k*.11+.32)})}catch(e){}
+ const close=()=>{o.remove();res()};o.onclick=close;o.querySelector('button').focus();o.onkeydown=e=>{if(e.key==='Escape')close()}})}
+const squadHave=()=>new Set(P.squad||[]);
+function miniSquad(have){return `<div class=mini aria-label="Squad: ${have.size} of ${PLAYERS.length} players">${PLAYERS.map((p,k)=>`<i class="${have.has(k)?'on':''}" style="${have.has(k)?'background:'+RAR[p.k].bg[1]:''}" title="${have.has(k)?esc(p.n):'Locked'}"></i>`).join('')}</div>`}
+
+function mockView(again){const done=P.mock2;
+ app.innerHTML=`<p><a href="#home">← Home</a> · <a href="#squad">My squad</a></p><h1>Mock test 2</h1><p>27 questions from all 9 topics, from easy to hard. No hints. Every right answer is a <b>goal</b>, and goals unlock new players for your squad, from Bronze to Gold. Score all 27 to unlock the secret <b>Icon</b>!</p><div id=mz></div>`;
+ const mz=document.getElementById('mz');
+ const resetBtn=TM?`<p class=tip style="display:block"><b>Teacher:</b> <button type=button id=mrs>Reset Mock 2 on this device</button></p>`:'';
+ if(done&&!again){mz.innerHTML=`<div class=panel><div class=res style="--c:#8a4fd6">${done.score} / ${done.total}</div><p>Handed in: ${fmtD(done.at)}. Your teacher has your result.</p>${topicTable(done.res)}<h3 style="margin-top:14px">Your squad: ${squadHave().size} / ${PLAYERS.length}</h3>${miniSquad(squadHave())}<div class=nav><a href="#squad"><button type=button>See my squad</button></a><button type=button class=pri id=mag>Play again (new questions)</button></div></div>${resetBtn}`;
+  document.getElementById('mag').onclick=()=>mockView(true);const rb=document.getElementById('mrs');if(rb)rb.onclick=()=>{delete P.mock2;P.squad=[];save();mockView()};return}
+ const startIt=()=>{const qs=again?mock2(Date.now()%1e9):mock2();const have=squadHave(),fresh=[];let streak=0,best=0,queue=Promise.resolve();
+  mz.innerHTML=`<div class=mockbar><span>Squad: <span id=sqn>${have.size}</span> / ${PLAYERS.length}</span><span class=streak id=stk></span></div><div id=sqm>${miniSquad(have)}</div><div id=qz style="margin-top:10px"></div>`;
+  const nextNeed=g=>{const p=PLAYERS.find((x,k)=>!have.has(k)&&x.need>g);return p?`Next player at ${p.need} goals`:''};
+  quiz(document.getElementById('qz'),qs,'mock',r=>{if(!r)return;const rec={score:r.score,total:r.total,at:Date.now(),res:r.res};const first=!P.mock2;if(first||r.score>=P.mock2.score)P.mock2=Object.assign(rec,{first:P.mock2?P.mock2.first:rec.score});save();
+   const by={};r.res.forEach(([t,l,ok])=>{by[t]=by[t]||[0,0];by[t][0]+=ok;by[t][1]++});
+   report({activity:again?'Mock test 2 (replay)':'Mock test 2',score:r.score,total:r.total,percent:Math.round(r.score/r.total*100),details:Object.keys(by).map(t=>SES[t].t[0]+' '+by[t][0]+'/'+by[t][1]).join('; ')+' | Wrong: '+(r.res.map((x,k)=>x[2]?'':'Q'+(k+1)).filter(Boolean).join(' ')||'none')+' | Best streak '+best+' | New players: '+(fresh.map(k=>PLAYERS[k].n).join(', ')||'none')});const bk=document.getElementById('mbk');if(bk)bk.onclick=()=>mockView()},
+   {noAgain:true,extra:(sc,n)=>`<div class=panel style="margin-top:12px"><h3>${fresh.length?'New players this match: '+fresh.length:'No new players this time'}</h3><div class=cards>${fresh.map(k=>`<div class=pcard>${pcard(PLAYERS[k])}</div>`).join('')}</div><div class=nav><a href="#squad"><button type=button class=pri>See my squad</button></a><button type=button id=mbk>Back</button></div></div>`,
+    onAnswer:(ok,g,fb)=>{streak=ok?streak+1:0;best=Math.max(best,streak);document.getElementById('stk').textContent=streak>=2?`🔥 ${streak} in a row!`:'';
+     if(ok&&streak>=3&&streak%3===0)fb.innerHTML+=' <span class=streak>Hat-trick!</span>';
+     const nw=PLAYERS.map((p,k)=>k).filter(k=>!have.has(k)&&g>=PLAYERS[k].need);
+     nw.forEach(k=>{have.add(k);fresh.push(k)});if(nw.length){P.squad=[...have];save();document.getElementById('sqn').textContent=have.size;document.getElementById('sqm').innerHTML=miniSquad(have);nw.forEach(k=>{queue=queue.then(()=>new Promise(r=>setTimeout(r,650))).then(()=>showUnlock(PLAYERS[k]))})}
+     else if(ok){const t=nextNeed(g);if(t)fb.innerHTML+=` <span class=note>${t}</span>`}}});
+  };
+ mz.innerHTML=`<div class="panel mock"><p>Get some paper and a pencil for working out. Take your time: about 45 minutes.</p><h3>Players to unlock</h3><div class=cards style="margin-bottom:12px">${PLAYERS.map((p,k)=>`<div class=pcard>${pcard(p,!squadHave().has(k))}<small>${p.need} goals</small></div>`).join('')}</div><div class=namebox><label for=nm4><b>Your name:</b></label><input id=nm4 value="${esc(P.name)}" maxlength=40><button type=button class=pri id=mst>Kick off!</button></div><p class=fb id=mnw></p></div>${again?'':resetBtn}`;
+ document.getElementById('mst').onclick=()=>{const v=document.getElementById('nm4').value.trim();if(!v){document.getElementById('mnw').textContent='Please type your name first.';return}P.name=v.slice(0,40);save();startIt();window.scrollTo(0,0)};
+ const rb=document.getElementById('mrs');if(rb)rb.onclick=()=>{delete P.mock2;P.squad=[];save();mockView()}}
+
+function squadView(){const have=squadHave(),own=PLAYERS.filter((p,k)=>have.has(k));const avg=own.length?Math.round(own.reduce((a,p)=>a+p.r,0)/own.length):0;
+ app.innerHTML=`<p><a href="#home">← Home</a> · <a href="#mock-2">Mock test 2</a></p><h1>My squad</h1><p>Players: <b>${have.size} / ${PLAYERS.length}</b>${own.length?` · Team rating: <b>${avg}</b>`:''}. Score goals in Mock test 2 to sign new players.</p><div class=cards>${PLAYERS.map((p,k)=>`<div class=pcard>${pcard(p,!have.has(k))}<small>${have.has(k)?RAR[p.k].n+' · '+p.pos:'Score '+p.need+' goals in one match'}</small></div>`).join('')}</div>`}
 
 /* ---------- views ---------- */
 function home(){const ph=P.placement,now=Date.now();
  const st=ph?`<span class="pill g">Handed in · ${ph.score}/${ph.total}</span>`:now<OPEN?`<span class=pill>Opens 11 December</span>`:now>DUE?`<span class="pill r">Closed</span>`:`<span class="pill g">Open · hand in by 13 December</span>`;
  app.innerHTML=`<section class=hero><div><h1>Grade 3 Maths League</h1><p>Every right answer is a goal! Ten matches, one for each 90-minute lesson, following the EOS 1 Cambridge revision topics. Each match has a warm-up, maths words, a lesson, practice and a short test.</p><div class=namebox><label for=nm><b>Your name:</b></label><input id=nm value="${esc(P.name)}" placeholder="For example: An" maxlength=40><span class=note id=sync>${esc(syncNote)}</span></div></div><div class=heroP><div class=board><span>Your goals</span><b>${P.goals||0}</b></div>${pitchSvg().replace('class=bn x="300" y="70"','class=bn x="300" y="64"').replace('></text></svg>','>Every right answer is a goal!</text></svg>').replace('font-size="44"','font-size="26"')}</div></section>
  <section class="panel place"><div><h2 style="margin:0">Starting test</h2><p style="margin:4px 0 0">27 questions, 3 from each topic, about 45 minutes. Opens 00:00 on 11 December 2026. Hand it in by 23:59 on 13 December 2026. You can hand it in once.</p></div><div style="display:grid;gap:8px;justify-items:end">${st}<a href="#dau-vao"><button type=button class=pri>${ph?'See my result':'Start the test'}</button></a></div></section>
+ <section class="panel place mock"><div><h2 style="margin:0">Mock test 2 ⚽ Unlock players</h2><p style="margin:4px 0 6px">27 questions from all 9 topics. Every right answer is a goal. Goals unlock players for your squad: Bronze, Silver, Gold and a secret Icon!</p>${miniSquad(squadHave())}</div><div style="display:grid;gap:8px;justify-items:end">${P.mock2?`<span class="pill g">Done · ${P.mock2.score}/${P.mock2.total}</span>`:'<span class="pill g">Open now</span>'}<a href="#mock-2"><button type=button class=pri>${P.mock2?'See my result':'Kick off'}</button></a><a href="#squad"><button type=button>My squad</button></a></div></section>
  <h2>Fixtures: 10 lessons</h2><div class=sess>${SES.slice(1).map((s,k)=>{const n=k+1,d=P.s[n],t=d&&d.test;return `<a class=tab href="#buoi-${n}" style="--c:${COLS[k]}"><span class=n>${n}</span><span><small>Match ${n}</small><b>${s.t[0]}</b><span class=stars>${t?stars(t.score/t.total)+' '+t.score+'/'+t.total:'<small>Not played yet</small>'}</span></span></a>`}).join('')}</div>
  <p class=note style="margin-top:18px">Each lesson: Lesson 25′ · Words 10′ · Quick check 10′ · Practice 30′ · Test 10′ · Review 5′.</p>`;
  setTimeout(()=>{const h=app.querySelector('.heroP');if(!h)return;h.querySelector('.ball').style.transform='translate(578px,64px)';h.querySelector('.kp').style.transform='translate(566px,150px) rotate(70deg)';h.querySelector('.pl').style.transform='translate(262px,128px)'},700);
@@ -511,7 +590,7 @@ async function teacher(){app.innerHTML=`<p><a href="#home">← Home</a></p><h1>P
   <h3>Starting test</h3>${ph?`<p><b>${+ph.score}/${+ph.total}</b> · handed in ${fmtD(+ph.at)} ${ph.late?'<span class="pill r">late</span>':''}</p>${topicTable(ph.res)}`:'<p>Not done yet.</p>'}
   <h3 style="margin-top:14px">Lessons</h3><div class=scroll><table class=tv><tr><th>Lesson</th><th>Quick check</th><th>Practice (best, level 1·2·3)</th><th>Best test</th><th>Last test</th><th>Notes</th></tr>${SES.slice(1).map((s,k)=>{const d=(x.s||{})[k+1]||{};const pr=d.prac||{};return `<tr><td>${k+1}. ${s.t[0]}</td><td class=r>${d.warm?(+d.warm.score)+'/'+(+d.warm.total):'–'}</td><td class=r>${[1,2,3].map(L=>pr[L]?(+pr[L][0])+'/'+(+pr[L][1]):'–').join(' · ')}</td><td class=r>${d.test?(+d.test.score)+'/'+(+d.test.total)+' '+stars(d.test.score/d.test.total):'–'}</td><td class=r>${d.last?fmtD(+d.last.at):'–'}</td><td>${esc(d.notes||'')}</td></tr>`}).join('')}</table></div></section>`}).join('')+'<p class=note>Scores come from the student’s own work on the page.</p>'}
 
-function route(){const h=location.hash.slice(1);const m=h.match(/^buoi-(\d+)$/);if(m&&SES[+m[1]])return session(+m[1]);if(h==='dau-vao')return placementView();if(h==='tien-do')return teacher();home()}
+function route(){const h=location.hash.slice(1);const m=h.match(/^buoi-(\d+)$/);if(m&&SES[+m[1]])return session(+m[1]);if(h==='dau-vao')return placementView();if(h==='mock-2')return mockView();if(h==='squad')return squadView();if(h==='tien-do')return teacher();home()}
 window.addEventListener('hashchange',route);route();flush();window.addEventListener('online',flush);
 document.getElementById('tchBtn').onclick=()=>{location.hash='tien-do'};
 (async()=>{try{if(!window.claude||!claude.use)return;user=await claude.use('user');if(user){isOwner=!!(await user.isOwner());if(isOwner)document.getElementById('tchBtn').hidden=false;try{uid=await user.id()}catch(e){}}
