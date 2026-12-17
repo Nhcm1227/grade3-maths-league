@@ -810,5 +810,59 @@ document.getElementById('tchBtn').onclick=()=>{location.hash='tien-do'};
 }
 }
 </script>
+<style>
+#dpC{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:9000;touch-action:none;display:none;-webkit-user-select:none;user-select:none}
+#dpC.on{display:block}
+#dpT{position:fixed;z-index:9100;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:calc(100vw - 20px);padding:6px;background:rgba(20,30,50,.88);border-radius:16px;font:600 15px system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#dpT button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#123;font:inherit;padding:0 10px}
+#dpT button.sel{outline:4px solid #ffd400}
+#dpT .sw{width:44px;padding:0;border:3px solid #fff}
+#dpT .tools{display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+#dpT.open .tools{display:flex}
+</style>
+<div id="dpT"><div class="tools">
+<button type="button" data-m="draw" class="sel">✏️ Draw</button><button type="button" data-m="page">👆 Page</button><button type="button" data-m="erase">🧽 Erase</button>
+<button type="button" class="sw" data-c="#111" style="background:#111"></button><button type="button" class="sw" data-c="#e11d1d" style="background:#e11d1d"></button><button type="button" class="sw" data-c="#1d4ed8" style="background:#1d4ed8"></button><button type="button" class="sw" data-c="#16a34a" style="background:#16a34a"></button><button type="button" class="sw" data-c="#f59e0b" style="background:#f59e0b"></button>
+<button type="button" data-w="3">Thin</button><button type="button" data-w="7">Medium</button><button type="button" data-w="14">Thick</button>
+<button type="button" id="dpU">↩ Undo</button><button type="button" id="dpX">🗑 Clear</button></div>
+<button type="button" id="dpO">✏️ Board</button></div>
+<canvas id="dpC"></canvas>
+<script>
+(()=>{
+const cv=document.getElementById('dpC'),tb=document.getElementById('dpT'),ctx=cv.getContext('2d');
+let color='#111',width=7,mode='draw',strokes=[],cur=null,store={},pen=false,dpr=1,activeId=null;
+const key=()=>location.hash||'#home';
+function size(){dpr=window.devicePixelRatio||1;cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);redraw()}
+function seg(s){ctx.strokeStyle=s.e?'#000':s.c;ctx.lineWidth=s.w*(s.e?3:1)*dpr;ctx.lineCap=ctx.lineJoin='round';ctx.globalCompositeOperation=s.e?'destination-out':'source-over';ctx.beginPath();const p=s.p;ctx.moveTo(p[0][0]*dpr,p[0][1]*dpr);if(p.length===1)ctx.lineTo(p[0][0]*dpr+.01,p[0][1]*dpr);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0]*dpr,p[i][1]*dpr);ctx.stroke()}
+function redraw(){ctx.clearRect(0,0,cv.width,cv.height);strokes.forEach(seg)}
+function setMode(m){mode=m;cv.style.pointerEvents=m==='page'?'none':'auto';tb.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===m))}
+document.getElementById('dpO').onclick=()=>{const o=tb.classList.toggle('open');cv.classList.toggle('on',o);document.getElementById('dpO').textContent=o?'✖ Close':'✏️ Board';if(o)size()};
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)setMode(b.dataset.m);
+ if(b.dataset.c){color=b.dataset.c;setMode('draw')}
+ if(b.dataset.w){width=+b.dataset.w;tb.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('sel',x===b))}
+});
+document.getElementById('dpU').onclick=()=>{strokes.pop();redraw()};
+document.getElementById('dpX').onclick=()=>{strokes=[];redraw()};
+tb.querySelector('[data-w="7"]').classList.add('sel');
+const pt=e=>[e.clientX,e.clientY];
+cv.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='pen')pen=true;
+ if(e.pointerType==='touch'&&pen)return;
+ if(activeId!==null)return;
+ e.preventDefault();activeId=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ cur={c:color,w:e.pointerType==='pen'?width:width,e:mode==='erase',p:[pt(e)]};strokes.push(cur);seg(cur)});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==activeId||!cur)return;e.preventDefault();
+ const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];(ev.length?ev:[e]).forEach(x=>cur.p.push(pt(x)));redraw()});
+const end=e=>{if(e.pointerId===activeId){activeId=null;cur=null}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+['touchstart','touchmove'].forEach(t=>cv.addEventListener(t,e=>{if(mode!=='page')e.preventDefault()},{passive:false}));
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+let last=key();
+addEventListener('hashchange',()=>{store[last]=strokes;last=key();strokes=store[last]||[];redraw()});
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,200));
+size();
+})();
+</script>
 </body>
 </html>
