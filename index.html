@@ -656,7 +656,7 @@ function siuuuAnim(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-moti
  if('speechSynthesis'in window){setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('Siuuu!');u.rate=.8;u.pitch=1.3;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},950)}
 }catch(e){}}
 
-const SIU_CLIPS=['6rIHOdckoQw','CTKkj4ukpns'];let siuYT=null,siuMuted=false;
+const SIU_START=0;const SIU_CLIPS=['6rIHOdckoQw','CTKkj4ukpns'];let siuYT=null,siuMuted=false;
 function siuuu(){try{
  if(!siuYT){siuYT=new Promise(res=>{if(window.YT&&YT.Player)return res();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>res();const p=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(p)p();res()};document.head.appendChild(t);setTimeout(res,4000)})}
  siuYT.then(()=>{
@@ -664,9 +664,9 @@ function siuuu(){try{
   document.querySelectorAll('.siuv').forEach(n=>n.remove());
   const box=document.createElement('div');box.className='siuv';box.innerHTML='<div id=siuP></div><button type=button class=siuM aria-label="Sound on or off">'+(siuMuted?'\u{1F507}':'\u{1F50A}')+'</button>';document.body.appendChild(box);
   let done=false,idx=0,pl;const stop=()=>{if(done)return;done=true;try{pl.destroy()}catch(e){}box.remove()};
-  const bye=setTimeout(stop,9000);
+  const bye=setTimeout(stop,5000);
   box.querySelector('.siuM').onclick=e=>{siuMuted=!siuMuted;try{siuMuted?pl.mute():pl.unMute()}catch(x){}e.target.textContent=siuMuted?'\u{1F507}':'\u{1F50A}'};
-  const load=()=>{pl=new YT.Player('siuP',{width:'100%',height:'100%',videoId:SIU_CLIPS[idx],playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,iv_load_policy:3,start:0,end:8},events:{onReady:e=>{if(siuMuted)e.target.mute();e.target.playVideo()},onStateChange:e=>{if(e.data===0){clearTimeout(bye);stop()}},onError:()=>{if(idx+1<SIU_CLIPS.length){idx++;try{pl.destroy()}catch(e){}box.insertBefore(Object.assign(document.createElement('div'),{id:'siuP'}),box.firstChild);load()}else{clearTimeout(bye);stop();siuuuAnim()}}}})};
+  const load=()=>{pl=new YT.Player('siuP',{width:'100%',height:'100%',videoId:SIU_CLIPS[idx],playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,iv_load_policy:3,start:SIU_START,end:SIU_START+3},events:{onReady:e=>{if(siuMuted)e.target.mute();e.target.playVideo()},onStateChange:e=>{if(e.data===0){clearTimeout(bye);stop()}},onError:()=>{if(idx+1<SIU_CLIPS.length){idx++;try{pl.destroy()}catch(e){}box.insertBefore(Object.assign(document.createElement('div'),{id:'siuP'}),box.firstChild);load()}else{clearTimeout(bye);stop();siuuuAnim()}}}})};
   load();
  })}catch(e){}}
 let actx=null;function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,k)=>o.frequency.setValueAtTime(f,t+k*.12));g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.45:.35));o.start(t);o.stop(t+.5)}catch(e){}}
