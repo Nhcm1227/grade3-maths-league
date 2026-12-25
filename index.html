@@ -643,6 +643,18 @@ function pitchSvg(){let st='';for(let k=0;k<8;k++)st+=`<rect x="${k*75}" y="0" w
  <g class=ball style="transform:translate(250px,128px)"><circle r="9" fill="#fff" stroke="#18264d" stroke-width="2"/><path d="M0 -4 L4 -1 L2.5 4 H-2.5 L-4 -1Z" fill="#18264d"/></g>
  <text class=bn x="300" y="70" text-anchor="middle" font-size="44" font-weight="800" font-family="Baloo 2" fill="#fff" stroke="#18264d" stroke-width="6" paint-order="stroke"></text></svg>`}
 function trophy(p){const c=p>=.9?['#ffc531','#c98a00']:p>=.7?['#d9dee8','#8f99ab']:p>=.4?['#e39a5b','#9a5a24']:null;if(!c)return `<svg viewBox="0 0 120 120" role=img aria-label=ball><circle cx=60 cy=60 r=46 fill=#fff stroke=#18264d stroke-width=4 /><path d="M60 40 L78 53 L71 75 H49 L42 53Z" fill=#18264d /></svg>`;return `<svg viewBox="0 0 120 130" role=img aria-label=trophy><path d="M30 12 H90 V44 Q90 78 60 82 Q30 78 30 44Z" fill="${c[0]}" stroke="${c[1]}" stroke-width=4 /><path d="M30 22 H14 Q12 50 34 56 M90 22 H106 Q108 50 86 56" fill=none stroke="${c[1]}" stroke-width=5 /><rect x=52 y=82 width=16 height=18 fill="${c[1]}"/><rect x=34 y=100 width=52 height=16 rx=4 fill="${c[1]}"/><path d="M48 22 Q44 44 56 62" stroke=#fff stroke-width=5 fill=none opacity=.6 /></svg>`}
+
+function siuuu(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('.siu').forEach(n=>n.remove());
+ const d=document.createElement('div');d.className='siu';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<b>SIUUUU!</b><svg viewBox="-30 -70 60 100"><g class=sb><circle cx="0" cy="-52" r="9" fill="#c98f60"/><path d="M-9 -55 Q-8 -64 0 -63 Q9 -64 9 -55 Q4 -59 -9 -55Z" fill="#2a1a10"/><rect x="-11" y="-42" width="22" height="26" rx="5" fill="#d8232a"/><text x="0" y="-24" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">7</text><rect x="-9" y="-16" width="18" height="8" fill="#0b7a3b"/><g class=ar><path d="M-11 -38 L-24 -26" stroke="#c98f60" stroke-width="5" stroke-linecap="round"/><path d="M11 -38 L24 -26" stroke="#c98f60" stroke-width="5" stroke-linecap="round"/></g><path class=lg d="M-5 -8 L-7 14 M5 -8 L7 14" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M-9 17 H-3 M3 17 H9" stroke="#18264d" stroke-width="5" stroke-linecap="round"/></g></svg>';
+ document.body.appendChild(d);
+ const W=innerWidth,mid=Math.max(0,W/2-65),b=d.querySelector('b'),sb=d.querySelector('.sb');
+ d.animate([{transform:'translateX(-100px)'},{transform:`translateX(${mid}px)`,offset:.45},{transform:`translateX(${mid}px)`,offset:.8},{transform:`translateX(${W+20}px)`}],{duration:2200,easing:'linear',fill:'forwards'}).onfinish=()=>d.remove();
+ sb.animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.1},{transform:'translateY(0)',offset:.2},{transform:'translateY(-3px)',offset:.3},{transform:'translateY(0)',offset:.4},{transform:'translateY(-30px)',offset:.5},{transform:'translateY(-30px)',offset:.6},{transform:'translateY(0)',offset:.68},{transform:'translateY(0)'}],{duration:2200});
+ b.animate([{opacity:0,offset:0},{opacity:0,offset:.44},{opacity:1,offset:.5},{opacity:1,offset:.8},{opacity:0,offset:.9},{opacity:0}],{duration:2200,fill:'forwards'});
+ if('speechSynthesis'in window){setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('Siuuu!');u.rate=.8;u.pitch=1.3;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},950)}
+}catch(e){}}
 let actx=null;function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,k)=>o.frequency.setValueAtTime(f,t+k*.12));g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.45:.35));o.start(t);o.stop(t+.5)}catch(e){}}
 function quiz(el,qs,mode,done,hk){let i=0,score=0,tries=0,res=[],miss=0;hk=hk||{};
  el.innerHTML=`<div class=match><div class=board><span>You</span><b class=sc1>0</b><i>–</i><b class=sc2>0</b><span>Keeper</span></div>${pitchSvg()}</div><div class=qa></div>`;
@@ -659,7 +671,7 @@ function quiz(el,qs,mode,done,hk){let i=0,score=0,tries=0,res=[],miss=0;hk=hk||{
   qa.innerHTML=`<div class=qhead><span>Question ${i+1} of ${qs.length}</span><div class=dots>${qs.map((_,k)=>`<i class="${k<i?(res[k]?'y':'n'):k===i?'c':''}"></i>`).join('')}</div></div><div class="panel pop"><div class=q>${q.en}<span class=vi>${q.vi}</span></div>${q.vis?`<div class=qvis>${q.vis}</div>`:''}<div class=ans>${inp}</div><div class=fb aria-live=polite></div><div class=nav><span>${mode==='prac'&&q.hint?'<button type=button class=hint>Hint</button>':''}</span><span>${q.kind==='choice'?'':'<button type=button class="pri go">Check</button>'}<button type=button class="pri nx" hidden>Next</button></span></div></div>`;
   const fb=qa.querySelector('.fb'),go=qa.querySelector('.go'),nx=qa.querySelector('.nx'),first=qa.querySelector('input');if(first)first.focus();
   const val=()=>q.kind==='choice'?null:[...qa.querySelectorAll('.ans input')].map(x=>x.value);
-  const end=(ok)=>{res[i]=ok;if(mode==='test'||mode==='place'){if(ok)score++}else{kick(ok);beep(ok)}if(go)go.hidden=true;nx.hidden=false;nx.focus();qa.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
+  const end=(ok)=>{res[i]=ok;if(mode==='test'||mode==='place'){if(ok)score++}else{kick(ok);beep(ok);if(ok)siuuu()}if(go)go.hidden=true;nx.hidden=false;nx.focus();qa.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
    if(mode==='mock'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=ok?'GOAL! ⚽':'Saved by the keeper! Keep going.';if(hk.onAnswer)hk.onAnswer(ok,score,fb);if(i===qs.length-1)nx.textContent='Full time →';return}
    if(mode!=='test'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=(ok?'GOAL! That is correct!':`The answer is ${esc(ansText(q))}`)+(q.why?`<div class=why>${q.why[0]}<span class=vi style="display:block">${q.why[1]}</span></div>`:'')+(q.whyHtml?`<div class=why>${q.whyHtml}</div>`:'');if(q.kind==='choice')qa.querySelectorAll('.opts button')[q.ans].classList.add('right')}};
   const submit=(v)=>{if(q.kind!=='choice'&&v.some(x=>!String(x).trim())){fb.className='fb n';fb.textContent='Type your answer first.';return}
@@ -819,6 +831,10 @@ document.getElementById('tchBtn').onclick=()=>{location.hash='tien-do'};
 #dpT .sw{width:44px;padding:0;border:3px solid #fff}
 #dpT .tools{display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
 #dpT.open .tools{display:flex}
+
+.siu{position:fixed;left:0;bottom:8px;width:130px;z-index:60;pointer-events:none;will-change:transform}
+.siu svg{display:block;width:100%;height:auto;overflow:visible}
+.siu b{position:absolute;left:50%;bottom:112%;transform:translateX(-50%);white-space:nowrap;font:800 30px/1 "Baloo 2",system-ui,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:-2px -2px 0 #18264d,2px -2px 0 #18264d,-2px 2px 0 #18264d,2px 2px 0 #18264d;opacity:0}
 </style>
 <div id="dpT"><div class="tools">
 <button type="button" data-m="draw" class="sel">✏️ Draw</button><button type="button" data-m="page">👆 Page</button><button type="button" data-m="erase">🧽 Erase</button>
