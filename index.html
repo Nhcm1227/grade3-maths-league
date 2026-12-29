@@ -644,32 +644,32 @@ function pitchSvg(){let st='';for(let k=0;k<8;k++)st+=`<rect x="${k*75}" y="0" w
  <text class=bn x="300" y="70" text-anchor="middle" font-size="44" font-weight="800" font-family="Baloo 2" fill="#fff" stroke="#18264d" stroke-width="6" paint-order="stroke"></text></svg>`}
 function trophy(p){const c=p>=.9?['#ffc531','#c98a00']:p>=.7?['#d9dee8','#8f99ab']:p>=.4?['#e39a5b','#9a5a24']:null;if(!c)return `<svg viewBox="0 0 120 120" role=img aria-label=ball><circle cx=60 cy=60 r=46 fill=#fff stroke=#18264d stroke-width=4 /><path d="M60 40 L78 53 L71 75 H49 L42 53Z" fill=#18264d /></svg>`;return `<svg viewBox="0 0 120 130" role=img aria-label=trophy><path d="M30 12 H90 V44 Q90 78 60 82 Q30 78 30 44Z" fill="${c[0]}" stroke="${c[1]}" stroke-width=4 /><path d="M30 22 H14 Q12 50 34 56 M90 22 H106 Q108 50 86 56" fill=none stroke="${c[1]}" stroke-width=5 /><rect x=52 y=82 width=16 height=18 fill="${c[1]}"/><rect x=34 y=100 width=52 height=16 rx=4 fill="${c[1]}"/><path d="M48 22 Q44 44 56 62" stroke=#fff stroke-width=5 fill=none opacity=.6 /></svg>`}
 
-function siuuuAnim(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- document.querySelectorAll('.siu').forEach(n=>n.remove());
- const d=document.createElement('div');d.className='siu';d.setAttribute('aria-hidden','true');
- d.innerHTML='<b>SIUUUU!</b><svg viewBox="-30 -70 60 100"><g class=sb><circle cx="0" cy="-52" r="9" fill="#c98f60"/><path d="M-9 -55 Q-8 -64 0 -63 Q9 -64 9 -55 Q4 -59 -9 -55Z" fill="#2a1a10"/><rect x="-11" y="-42" width="22" height="26" rx="5" fill="#d8232a"/><text x="0" y="-24" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">7</text><rect x="-9" y="-16" width="18" height="8" fill="#0b7a3b"/><g class=ar><path d="M-11 -38 L-24 -26" stroke="#c98f60" stroke-width="5" stroke-linecap="round"/><path d="M11 -38 L24 -26" stroke="#c98f60" stroke-width="5" stroke-linecap="round"/></g><path class=lg d="M-5 -8 L-7 14 M5 -8 L7 14" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M-9 17 H-3 M3 17 H9" stroke="#18264d" stroke-width="5" stroke-linecap="round"/></g></svg>';
- document.body.appendChild(d);
- const W=innerWidth,mid=Math.max(0,W/2-65),b=d.querySelector('b'),sb=d.querySelector('.sb');
- d.animate([{transform:'translateX(-100px)'},{transform:`translateX(${mid}px)`,offset:.45},{transform:`translateX(${mid}px)`,offset:.8},{transform:`translateX(${W+20}px)`}],{duration:2200,easing:'linear',fill:'forwards'}).onfinish=()=>d.remove();
- sb.animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.1},{transform:'translateY(0)',offset:.2},{transform:'translateY(-3px)',offset:.3},{transform:'translateY(0)',offset:.4},{transform:'translateY(-30px)',offset:.5},{transform:'translateY(-30px)',offset:.6},{transform:'translateY(0)',offset:.68},{transform:'translateY(0)'}],{duration:2200});
- b.animate([{opacity:0,offset:0},{opacity:0,offset:.44},{opacity:1,offset:.5},{opacity:1,offset:.8},{opacity:0,offset:.9},{opacity:0}],{duration:2200,fill:'forwards'});
- if('speechSynthesis'in window){setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('Siuuu!');u.rate=.8;u.pitch=1.3;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},950)}
-}catch(e){}}
-
-const SIU_START=3.2;const SIU_CLIPS=['6rIHOdckoQw','CTKkj4ukpns'];let siuYT=null,siuMuted=false;
-function siuuu(){try{
- if(!siuYT){siuYT=new Promise(res=>{if(window.YT&&YT.Player)return res();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>res();const p=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(p)p();res()};document.head.appendChild(t);setTimeout(res,4000)})}
- siuYT.then(()=>{
-  if(!(window.YT&&YT.Player))return siuuuAnim();
-  document.querySelectorAll('.siuv').forEach(n=>n.remove());
-  const box=document.createElement('div');box.className='siuv';box.innerHTML='<div id=siuP></div><button type=button class=siuM aria-label="Sound on or off">'+(siuMuted?'\u{1F507}':'\u{1F50A}')+'</button>';document.body.appendChild(box);requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('on')));
-  let done=false,idx=0,pl;const stop=()=>{if(done)return;done=true;box.classList.remove('on');box.classList.add('off');setTimeout(()=>{try{pl.destroy()}catch(e){}box.remove()},400)};
-  const bye=setTimeout(stop,5000);
-  box.querySelector('.siuM').onclick=e=>{siuMuted=!siuMuted;try{siuMuted?pl.mute():pl.unMute()}catch(x){}e.target.textContent=siuMuted?'\u{1F507}':'\u{1F50A}'};
-  const load=()=>{pl=new YT.Player('siuP',{width:'100%',height:'100%',videoId:SIU_CLIPS[idx],playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,iv_load_policy:3,start:SIU_START,end:SIU_START+3},events:{onReady:e=>{if(siuMuted)e.target.mute();e.target.playVideo()},onStateChange:e=>{if(e.data===0){clearTimeout(bye);stop()}},onError:()=>{if(idx+1<SIU_CLIPS.length){idx++;try{pl.destroy()}catch(e){}box.insertBefore(Object.assign(document.createElement('div'),{id:'siuP'}),box.firstChild);load()}else{clearTimeout(bye);stop();siuuuAnim()}}}})};
-  load();
- })}catch(e){}}
-let actx=null;function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,k)=>o.frequency.setValueAtTime(f,t+k*.12));g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.45:.35));o.start(t);o.stop(t+.5)}catch(e){}}
+/* Answer effects. right: cut-out Ronaldo runs in and does his celebration for 3 s; wrong: a huge OH NO. fx() returns a promise that settles when the effect is over. */
+const FX_RUN=900,FX_JUMP=560,FX_HOLD=3000,FX_FADE=350,FX_NO=2300,FX_IMGS=['run1','run2','run3','jump','siu'],FX_IMG={},FX_SND={};
+let actx=null,fxMuted=false,fxEnd=null,fxOver=Promise.resolve();try{fxMuted=localStorage.getItem('fxMuted')==='1'}catch(e){}
+FX_IMGS.forEach(n=>{const i=new Image();i.alt='';i.className='fr';i.dataset.f=n;i.src=`assets/ronaldo-${n}.webp`;FX_IMG[n]=i});
+const fxFile={};['siuuu','oh-no'].forEach(n=>fxFile[n]=fetch(`assets/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+function fxSound(name,delay){let src=null,gone=false;const stop=()=>{gone=true;try{src&&src.stop()}catch(e){}};
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();const at=actx.currentTime+delay/1000;
+  FX_SND[name]=FX_SND[name]||fxFile[name].then(b=>b&&new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).catch(()=>null);
+  FX_SND[name].then(buf=>{if(!buf||gone||fxMuted)return;src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start(Math.max(at,actx.currentTime))})}catch(e){}
+ return stop}
+function fx(ok){if(fxEnd)fxEnd();
+ const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),d=document.createElement('div');d.className='fx '+(ok?'fxy':'fxn')+(calm?' calm':'');
+ d.innerHTML=(ok?'<div class=stage aria-hidden=true><i class=rays></i><i class=ring></i><div class=man></div><b class=word>SIUUUU!</b></div>':'<div class=stage aria-hidden=true><b class=word>OH NO!</b></div>')+`<button type=button class=fxm aria-label="Sound on or off">${fxMuted?'\u{1F507}':'\u{1F50A}'}</button>`;
+ const run=calm?0:FX_RUN,jump=calm?0:FX_JUMP,total=ok?run+FX_HOLD+FX_FADE:FX_NO,timers=[],later=(f,ms)=>timers.push(setTimeout(f,ms));
+ let stopSound=()=>{},settle;const over=new Promise(r=>settle=r);
+ if(ok){const man=d.querySelector('.man'),show=n=>{for(const k in FX_IMG)FX_IMG[k].classList.toggle('on',k===n)};man.append(...Object.values(FX_IMG));
+  if(calm)show('siu');else{const steps=['run1','run2','run3','run2'];show('run1');for(let k=1;k*115<run;k++)later(()=>show(steps[k%4]),k*115);later(()=>{show('jump');d.classList.add('jump')},run)}
+  later(()=>{show('siu');d.classList.add('land');if(calm)return;const st=d.querySelector('.stage');for(let k=0;k<36;k++){const c=document.createElement('i'),r=Math.random()*Math.PI*2,q=22+Math.random()*34;c.className='cf';c.style.cssText=`--x:${(Math.cos(r)*q).toFixed(1)}vmin;--y:${(Math.sin(r)*q-10).toFixed(1)}vmin;--r:${Math.round(Math.random()*900)}deg;background:${['#ffc531','#e1463a','#0b7a3b','#fff','#2f6fed'][k%5]}`;st.append(c)}},run+jump);
+  stopSound=fxSound('siuuu',Math.max(0,run+jump-350))}
+ else stopSound=fxSound('oh-no',60);
+ const skip=e=>{if(!e.target.closest||!e.target.closest('.fxm'))end()};
+ const end=()=>{if(fxEnd!==end)return;fxEnd=null;timers.forEach(clearTimeout);stopSound();document.removeEventListener('pointerdown',skip);removeEventListener('hashchange',end);d.remove();settle()};
+ d.querySelector('.fxm').onclick=e=>{fxMuted=!fxMuted;try{localStorage.setItem('fxMuted',fxMuted?'1':'0')}catch(x){}e.currentTarget.textContent=fxMuted?'\u{1F507}':'\u{1F50A}';if(fxMuted)stopSound()};
+ fxEnd=end;document.body.append(d);later(()=>d.classList.add('out'),total-FX_FADE);later(end,total);
+ document.addEventListener('pointerdown',skip);addEventListener('hashchange',end);
+ return fxOver=over}
 function quiz(el,qs,mode,done,hk){let i=0,score=0,tries=0,res=[],miss=0;hk=hk||{};
  el.innerHTML=`<div class=match><div class=board><span>You</span><b class=sc1>0</b><i>–</i><b class=sc2>0</b><span>Keeper</span></div>${pitchSvg()}</div><div class=qa></div>`;
  const qa=el.querySelector('.qa'),sv=el.querySelector('.pitchsvg'),ball=sv.querySelector('.ball'),kp=sv.querySelector('.kp'),pl=sv.querySelector('.pl'),bn=sv.querySelector('.bn');
@@ -685,14 +685,14 @@ function quiz(el,qs,mode,done,hk){let i=0,score=0,tries=0,res=[],miss=0;hk=hk||{
   qa.innerHTML=`<div class=qhead><span>Question ${i+1} of ${qs.length}</span><div class=dots>${qs.map((_,k)=>`<i class="${k<i?(res[k]?'y':'n'):k===i?'c':''}"></i>`).join('')}</div></div><div class="panel pop"><div class=q>${q.en}<span class=vi>${q.vi}</span></div>${q.vis?`<div class=qvis>${q.vis}</div>`:''}<div class=ans>${inp}</div><div class=fb aria-live=polite></div><div class=nav><span>${mode==='prac'&&q.hint?'<button type=button class=hint>Hint</button>':''}</span><span>${q.kind==='choice'?'':'<button type=button class="pri go">Check</button>'}<button type=button class="pri nx" hidden>Next</button></span></div></div>`;
   const fb=qa.querySelector('.fb'),go=qa.querySelector('.go'),nx=qa.querySelector('.nx'),first=qa.querySelector('input');if(first)first.focus();
   const val=()=>q.kind==='choice'?null:[...qa.querySelectorAll('.ans input')].map(x=>x.value);
-  const end=(ok)=>{res[i]=ok;if(mode==='test'||mode==='place'){if(ok)score++}else{kick(ok);beep(ok);if(ok)siuuu()}if(go)go.hidden=true;nx.hidden=false;nx.focus();qa.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
+  const end=(ok)=>{res[i]=ok;if(mode==='test'||mode==='place'){if(ok)score++}else kick(ok);fx(ok);if(go)go.hidden=true;nx.hidden=false;nx.focus();qa.querySelectorAll('.opts button').forEach(b=>b.disabled=true);
    if(mode==='mock'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=ok?'GOAL! ⚽':'Saved by the keeper! Keep going.';if(hk.onAnswer)hk.onAnswer(ok,score,fb);if(i===qs.length-1)nx.textContent='Full time →';return}
    if(mode!=='test'){fb.className='fb '+(ok?'y':'n');fb.innerHTML=(ok?'GOAL! That is correct!':`The answer is ${esc(ansText(q))}`)+(q.why?`<div class=why>${q.why[0]}<span class=vi style="display:block">${q.why[1]}</span></div>`:'')+(q.whyHtml?`<div class=why>${q.whyHtml}</div>`:'');if(q.kind==='choice')qa.querySelectorAll('.opts button')[q.ans].classList.add('right')}};
   const submit=(v)=>{if(q.kind!=='choice'&&v.some(x=>!String(x).trim())){fb.className='fb n';fb.textContent='Type your answer first.';return}
    const ok=check(q,v);q.given=q.kind==='choice'?(o=>typeof o==='string'?o:o.en)(q.opts[v]):v.join(' / ');
-   if(mode==='test')return end(ok),next();
+   if(mode==='test'){const at=i;end(ok);fxOver.then(()=>{if(i===at&&qa.isConnected)next()});return}
    if(ok)return end(true);tries++;
-   if(mode==='prac'&&tries<2){fb.className='fb n';fb.innerHTML=`Missed! Try again.${q.hint?`<div class=why>${q.hint[0]}<span class=vi style="display:block">${q.hint[1]}</span></div>`:''}`;if(q.kind==='choice')qa.querySelectorAll('.opts button')[v].classList.add('wrong');return}
+   if(mode==='prac'&&tries<2){fx(false);fb.className='fb n';fb.innerHTML=`Missed! Try again.${q.hint?`<div class=why>${q.hint[0]}<span class=vi style="display:block">${q.hint[1]}</span></div>`:''}`;if(q.kind==='choice')qa.querySelectorAll('.opts button')[v].classList.add('wrong');return}
    if(q.kind==='choice')qa.querySelectorAll('.opts button')[v].classList.add('wrong');end(false)};
   qa.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>submit(+b.dataset.k));
   if(go)go.onclick=()=>submit(val());
@@ -753,7 +753,7 @@ function mockView(again){const done=P.mock2;
     onAnswer:(ok,g,fb)=>{streak=ok?streak+1:0;best=Math.max(best,streak);document.getElementById('stk').textContent=streak>=2?`🔥 ${streak} in a row!`:'';
      if(ok&&streak>=3&&streak%3===0)fb.innerHTML+=' <span class=streak>Hat-trick!</span>';
      const nw=PLAYERS.map((p,k)=>k).filter(k=>!have.has(k)&&g>=PLAYERS[k].need);
-     nw.forEach(k=>{have.add(k);fresh.push(k)});if(nw.length){P.squad=[...have];save();document.getElementById('sqn').textContent=have.size;document.getElementById('sqm').innerHTML=miniSquad(have);nw.forEach(k=>{queue=queue.then(()=>new Promise(r=>setTimeout(r,650))).then(()=>showUnlock(PLAYERS[k]))})}
+     nw.forEach(k=>{have.add(k);fresh.push(k)});if(nw.length){P.squad=[...have];save();document.getElementById('sqn').textContent=have.size;document.getElementById('sqm').innerHTML=miniSquad(have);nw.forEach(k=>{queue=queue.then(()=>fxOver).then(()=>showUnlock(PLAYERS[k]))})}
      else if(ok){const t=nextNeed(g);if(t)fb.innerHTML+=` <span class=note>${t}</span>`}}});
   };
  mz.innerHTML=`<div class="panel mock"><p>Get some paper and a pencil for working out. Take your time: about 45 minutes.</p><h3>Players to unlock</h3><div class=cards style="margin-bottom:12px">${PLAYERS.map((p,k)=>`<div class=pcard>${pcard(p,!squadHave().has(k))}<small>${p.need} goals</small></div>`).join('')}</div><div class=namebox><label for=nm4><b>Your name:</b></label><input id=nm4 value="${esc(P.name)}" maxlength=40><button type=button class=pri id=mst>Kick off!</button></div><p class=fb id=mnw></p></div>${again?'':resetBtn}`;
@@ -771,7 +771,7 @@ function home(){const ph=P.placement,now=Date.now();
  <section class="panel place mock"><div><h2 style="margin:0">Mock test 2 ⚽ Unlock players</h2><p style="margin:4px 0 6px">27 questions from all 9 topics. Every right answer is a goal. Goals unlock players for your squad: Bronze, Silver, Gold and a secret Icon!</p>${miniSquad(squadHave())}</div><div style="display:grid;gap:8px;justify-items:end">${P.mock2?`<span class="pill g">Done · ${P.mock2.score}/${P.mock2.total}</span>`:'<span class="pill g">Open now</span>'}<a href="#mock-2"><button type=button class=pri>${P.mock2?'See my result':'Kick off'}</button></a><a href="#squad"><button type=button>My squad</button></a></div></section>
  <h2>Term 2: 10 new lessons</h2><p class=note style="margin:-4px 0 8px">Based on Cambridge Primary Mathematics Stage 4: shapes, angles, area, fractions, data and position.</p><div class=sess>${SES.slice(11,21).map((s,k)=>{const n=k+11,d=P.s[n],t=d&&d.test;return `<a class=tab href="#buoi-${n}" style="--c:${COLS[n-1]}"><span class=n>${n}</span><span><small>Match ${n}</small><b>${s.t[0]}</b><span class=stars>${t?stars(t.score/t.total)+' '+t.score+'/'+t.total:'<small>Not played yet</small>'}</span></span></a>`}).join('')}</div>
  <h2 style="margin-top:22px">Term 1: 10 lessons</h2><div class=sess>${SES.slice(1,11).map((s,k)=>{const n=k+1,d=P.s[n],t=d&&d.test;return `<a class=tab href="#buoi-${n}" style="--c:${COLS[n-1]}"><span class=n>${n}</span><span><small>Match ${n}</small><b>${s.t[0]}</b><span class=stars>${t?stars(t.score/t.total)+' '+t.score+'/'+t.total:'<small>Not played yet</small>'}</span></span></a>`}).join('')}</div>
- <p class=note style="margin-top:18px">Each lesson: Lesson 25′ · Words 10′ · Quick check 10′ · Practice 30′ · Test 10′ · Review 5′.</p>`;
+ <p class=note style="margin-top:18px">Each lesson: Lesson 25′ · Words 10′ · Quick check 10′ · Practice 30′ · Test 10′ · Review 5′.</p><p class=note>Ronaldo photos: <a href="assets/CREDITS.md">YantsImages, CC BY-SA 4.0</a>, background removed.</p>`;
  setTimeout(()=>{const h=app.querySelector('.heroP');if(!h)return;h.querySelector('.ball').style.transform='translate(578px,64px)';h.querySelector('.kp').style.transform='translate(566px,150px) rotate(70deg)';h.querySelector('.pl').style.transform='translate(262px,128px)'},700);
  const nm=document.getElementById('nm');nm.onchange=()=>{P.name=nm.value.trim().slice(0,40);save()}}
 
@@ -846,14 +846,42 @@ document.getElementById('tchBtn').onclick=()=>{location.hash='tien-do'};
 #dpT .tools{display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
 #dpT.open .tools{display:flex}
 
-.siu{position:fixed;left:0;bottom:8px;width:130px;z-index:60;pointer-events:none;will-change:transform}
-.siu svg{display:block;width:100%;height:auto;overflow:visible}
-.siu b{position:absolute;left:50%;bottom:112%;transform:translateX(-50%);white-space:nowrap;font:800 30px/1 "Baloo 2",system-ui,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:-2px -2px 0 #18264d,2px -2px 0 #18264d,-2px 2px 0 #18264d,2px 2px 0 #18264d;opacity:0}
-.siuv{position:fixed;left:50%;top:50%;width:min(560px,90vw);aspect-ratio:16/9;z-index:60;border-radius:18px;overflow:hidden;background:#000;opacity:0;transform:translate(-50%,-50%) scale(.7);transition:opacity .35s,transform .35s;pointer-events:none}
-.siuv.on{opacity:.72;transform:translate(-50%,-50%) scale(1)}
-.siuv.off{opacity:0;transform:translate(-50%,-50%) scale(1.15)}
-.siuv iframe{width:100%;height:100%;border:0}
-.siuv .siuM{position:absolute;right:6px;bottom:6px;pointer-events:auto;font-size:18px;padding:4px 8px;border-radius:10px;border:2px solid #fff;background:rgba(24,38,77,.85);color:#fff;cursor:pointer}
+.fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;transition:opacity .35s}
+.fx.out{opacity:0}
+.fx .stage{position:absolute;inset:0;animation:fxDim .3s both}
+.fxy .stage{background:radial-gradient(circle at 50% 50%,rgba(10,20,40,.5),rgba(10,20,40,.72))}
+.fxn .stage{background:radial-gradient(circle at 50% 50%,rgba(150,12,20,.55),rgba(60,0,8,.82))}
+.fx .man{--h:min(78vh,118vw);position:absolute;left:50%;top:50%;height:var(--h);aspect-ratio:1080/1180;translate:-50% -46%;transform-origin:50% 92%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.45));animation:fxRun .9s cubic-bezier(.3,.5,.55,1) both,fxBob .23s ease-in-out 4}
+.fx .fr{position:absolute;inset:0;width:100%;height:100%;max-width:none;visibility:hidden}
+.fx .fr.on{visibility:visible}
+.fx.jump .man{animation:fxJump .56s both}
+.fx.land .man{animation:fxLand .45s both,fxHold 1.1s .45s ease-in-out infinite alternate}
+.fx.land .stage{animation:fxShake .4s}
+.fx .word{position:absolute;left:50%;font:800 min(20vw,24vh)/1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;color:#ffc531;-webkit-text-stroke:.09em #18264d;paint-order:stroke fill;translate:-50% 0;text-shadow:0 .06em 0 #18264d}
+.fxy .word{bottom:4vh;opacity:0}
+.fxy.land .word{opacity:1;animation:fxPop .5s cubic-bezier(.2,1.6,.4,1) both,fxThrob .3s .5s ease-in-out infinite alternate}
+.fxn .word{top:50%;translate:-50% -50%;font-size:min(24vw,52vh);color:#ff4b3e;-webkit-text-stroke-color:#fff;text-shadow:0 .06em 0 #5c0008;animation:fxSlam .4s cubic-bezier(.3,0,.6,1) both,fxShake .45s .4s,fxDroop 1.2s .85s ease-in both}
+.fx .rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;translate:-50% -50%;opacity:0;background:repeating-conic-gradient(rgba(255,197,49,.3) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%)}
+.fx.land .rays{opacity:1;animation:fxSpin 16s linear infinite}
+.fx .ring{position:absolute;left:50%;top:80%;width:40vmin;height:12vmin;translate:-50% -50%;border:1.4vmin solid #fff;border-radius:50%;opacity:0}
+.fx.land .ring{animation:fxRing .7s ease-out both}
+.fx .cf{position:absolute;left:50%;top:50%;width:1.8vmin;height:2.8vmin;border-radius:2px;animation:fxConf 1.7s cubic-bezier(.1,.7,.4,1) both}
+.fx .fxm{position:absolute;right:12px;top:12px;pointer-events:auto;min-width:44px;min-height:44px;font-size:20px;border-radius:12px;border:2px solid #fff;background:rgba(24,38,77,.85);color:#fff;cursor:pointer}
+.fx.calm *{animation:none!important}
+@keyframes fxDim{from{opacity:0}}
+@keyframes fxRun{from{transform:translateX(calc(-50vw - var(--h)*.6))}to{transform:none}}
+@keyframes fxBob{50%{margin-top:-2.2vh}}
+@keyframes fxJump{0%{transform:scale(1.04,.92)}55%{transform:translateY(-9vh) scale(1.08)}100%{transform:none}}
+@keyframes fxLand{0%{transform:scale(1.1,.86)}55%{transform:scale(.98,1.04)}100%{transform:none}}
+@keyframes fxHold{to{transform:scale(1.035)}}
+@keyframes fxPop{from{transform:scale(.1) rotate(-14deg)}to{transform:rotate(-4deg)}}
+@keyframes fxThrob{from{transform:rotate(-4deg)}to{transform:rotate(-4deg) scale(1.05)}}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+@keyframes fxRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes fxConf{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 14vmin)) rotate(var(--r));opacity:0}}
+@keyframes fxSlam{from{transform:scale(3.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes fxDroop{to{transform:translateY(5vh) rotate(-6deg)}}
+@keyframes fxShake{20%{transform:translate(-1.6vmin,1vmin)}40%{transform:translate(1.4vmin,-1vmin)}60%{transform:translate(-1vmin,.6vmin)}80%{transform:translate(.6vmin,-.4vmin)}}
 </style>
 <div id="dpT"><div class="tools">
 <button type="button" data-m="draw" class="sel">✏️ Draw</button><button type="button" data-m="page">👆 Page</button><button type="button" data-m="erase">🧽 Erase</button>
